@@ -1,13 +1,28 @@
-<form id="orderForm">
-    <input type="text" id="foodName" placeholder="Tên món ăn" required>
-    <input type="number" id="foodPrice" placeholder="Giá tiền" required>
-    <button type="submit">Thêm vào giỏ</button>
-</form>
-
-<div id="cartArea">
-    <ul id="cartList">
-        </ul>
-    <h3>Tổng tiền: <span id="totalPrice">0</span> VNĐ</h3>
-    <button id="checkoutBtn">Thanh toán (Phím tắt: Enter)</button>
-</div>
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Website</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><h1>Welcome to BurgerTech</h1></header>
+  <main>
+    <section class="card">
+        <h3>Menu</h3>
+        <ul id="food-list"></ul>
+    </section>
+    <form>
+     <aside class="card">
+        <h3>My cart</h3>
+        <ul id="cart-list"></ul>
+        <h4 id="total-price">Total Price: <strong id="price">0</strong></h4>
+        <input class="purchase-btn" type="submit" id="purchase-btn" value="Purchase">
+     </aside>
+    </form>
+  </main>
+  <footer>Copyright &copy; 2026 BurgerTech. All right reserved.</footer>
+</body>
+</html>
