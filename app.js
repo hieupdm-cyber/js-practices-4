@@ -27,6 +27,7 @@ function fetchFoods() {
 // Show Food List
 function renderFoodList() {
     const list = document.getElementById('food-list');
+    list.innerHTML = "";
 
     foodList.forEach(item => {
         const li = document.createElement("li");
@@ -36,7 +37,7 @@ function renderFoodList() {
         info.className = "food-info";
         info.innerHTML = `
         <strong>${item.name}</strong>
-        <span class="food-price">VND${item.price}</span>`;
+        <span class="food-price">VND${item.price.toLocaleString()}</span>`;
 
         const addBtn = document.createElement("button");
         addBtn.type = "button";
@@ -72,7 +73,7 @@ function renderCartList() {
     removeBtn.type = "button";
     removeBtn.className = "remove-btn";
     removeBtn.textContent = "- Remove";
-    removeBtn.addEventListener("click", () => removeFromCart(item));
+    removeBtn.dataset.id = item.id;
 
     li.appendChild(info);
     li.appendChild(removeBtn);
@@ -80,6 +81,22 @@ function renderCartList() {
 
     })
 };
+
+// Mouse Event - Event Delegation
+const cartList = document.getElementById("cart-list");
+
+cartList.addEventListener("click", (e) => {
+    const button = e.target.closest(".remove-btn");
+
+    if (!button) return;
+
+    const id = Number(button.dataset.id);
+    const item = cart.find(cartItem => cartItem.id === id);
+
+    if (item) {
+        removeFromCart(item);
+    }
+});
 
 // Add to Cart
 function addToCart(item) {
@@ -113,33 +130,70 @@ function removeFromCart(item) {
 
 // Calculate price
 function calculatePrice() {
-    const sumPrice = [];
-    cart.forEach(item => {
-        const price = item.quantity * item.price;
 
-        sumPrice.push(price);
-    });
-
-    totalPrice = sumPrice.reduce((total, current) => total + current , 0);
-
+    totalPrice = cart.reduce(
+    (total, item) => total + item.price * item.quantity, 0
+);
     const displayTotalPrice = document.getElementById('price');
     displayTotalPrice.innerHTML = `VND${totalPrice.toLocaleString()}`;
 
+    updatePurchaseBtn();
+
 };
 
-const purchaseBtn = document.querySelector("#purchase-btn");
+const purchaseBtn = document.getElementById("purchase-btn");
+const purchaseForm = purchaseBtn.form;
+
+// Update button state
 function updatePurchaseBtn() {
-    purchaseBtn.disabled = totalPrice === 0;
+    purchaseBtn.disabled = cart.length === 0;
 }
-purchaseBtn.addEventListener("click", purchase);
+
+// Clear shopping cart
+function clearCart() {
+    cart.length = 0;
+
+    renderCartList();
+    calculatePrice();
+}
+
+// Form Event - Submit
+purchaseForm.addEventListener("submit", purchase);
+
+function purchase(e) {
+    e.preventDefault();
+
+    // Prevent empty cart checkout
+    if (cart.length === 0) return;
+
+    alert(
+        `Purchase successful!\n` +
+        `Total: VND ${totalPrice.toLocaleString()}`
+    );
+
+    console.log("Purchased");
+
+    clearCart();
+}
+
+// Keyboard Event - Enter and Escape
 document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        e.preventDefault();
+
+        if (!e.repeat) {
+            clearCart();
+        }
+    }
+
     if (e.key === "Enter" && !purchaseBtn.disabled) {
-        purchase(e);
+        e.preventDefault();
+
+        if (!e.repeat) {
+            purchaseForm.requestSubmit();
+        }
     }
 });
-function purchase(e) {
-    e.preventDefault(); 
-    //return to block everything if totalPrice === 0
-    if (totalPrice === 0) return;
-    console.log("Purchased");
-};
+
+// Initialize price and button state
+calculatePrice();
